@@ -4,11 +4,11 @@ A compact, draggable **GM HUD for Black Flag Roleplaying (Tales of the Valiant)*
 
 ## Supported versions
 
-- **Foundry VTT:** V14 (user smoke-tested on build **14.370**)
+- **Foundry VTT:** V14; runtime smoke-tested on **14.370**, and **14.371 reviewed for source/API compatibility** (14.371 live test still pending)
 - **Black Flag Roleplaying:** 3.0.079 (later 3.x releases have not been individually verified)
-- **Token Bar:** 1.2.1
+- **Token Bar:** 1.2.2
 
-Version 1.2.0 passed initial functional testing on Foundry V14. Following the November 2 release of Foundry **V14.370**, the user confirmed that all seven smoke-test checks passed on November 6, 2026. This is **user-reported runtime verification**, not an independently executed automated integration test. The precise installed Black Flag patch version was not separately reported with this V14.370 check. v1.2.1 updates metadata and documentation only; its gameplay code is identical to v1.2.0.
+Version 1.2.0 passed initial functional testing on Foundry V14. Following the November 2 release of Foundry **V14.370**, the user confirmed that all seven smoke-test checks passed on November 6, 2026. This is **user-reported runtime verification**, not an independently executed automated integration test. The precise installed Black Flag patch version was not separately reported with this V14.370 check. v1.2.1 updated metadata and documentation only. Version 1.2.2 adds 14.371 compatibility review documentation and static safety regression checks; gameplay code remains unchanged from v1.2.0.
 
 GitHub distribution uses an independent manifest and ZIP; the module is **not** listed in the Foundry package directory.
 
@@ -23,6 +23,30 @@ GitHub distribution uses an independent manifest and ZIP; the module is **not** 
 - Visible DCs can be passed into the game system's roll workflow.
 - Hidden DCs are not embedded in player-visible request cards. The GM receives a separate private DC reminder and adjudicates the rolled result.
 - Confirmation before deleting Token Bar request messages.
+
+## Foundry V14.371 compatibility review (December 7, 2026)
+
+Foundry published V14.371 on November 26, 2026 as a security update. Its documented breaking changes concern duplicate document creation using `keepId: true`, reassignment of Setting documents, and approval of player-authored script Macros. The module code does **not** use those workflows. Foundry also fixed an issue involving `aria-label` with `data-tooltip`; the module already uses native name-only condition tooltips. We confirmed that the Black Flag 3.0.079 system still exposes the actor roll and condition methods used by the Token Bar.
+
+- **Review status:** Source/API audit complete; no required module code changes identified.
+- **Live V14.371 runtime test:** **Not yet performed/reported**. The manifest intentionally continues to declare `compatibility.verified = "14.370"` until that test is completed.
+- **Black Flag version:** Latest upstream release found in this review is 3.0.079.
+- **GitHub issues:** The existing passive-perception request (#2) is an optional enhancement, not a V14.371 compatibility defect.
+
+Official notes: https://foundryvtt.com/releases/14.371
+
+### Suggested V14.371 smoke test
+
+1. Load a test world as GM and verify Token Bar appears.
+2. Verify character portraits, AC, HP, and Luck; change HP to confirm refresh.
+3. Select an NPC and confirm its target display updates.
+4. Hover condition buttons and verify their plain-text names; apply and remove a condition.
+5. Request a saving throw or skill check; verify a player can click and roll.
+6. Test both shown and hidden DCs, checking hidden information stays GM-only.
+7. Drag the bar, reload the world, and verify its position persists.
+8. Clear outstanding Token Bar requests and verify unrelated chat messages remain.
+
+No Foundry-specific runtime compatibility assertion is made until the smoke test passes.
 
 ## V14.370 verification (November 6, 2026)
 

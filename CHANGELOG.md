@@ -2,6 +2,16 @@
 
 All notable changes to Black Flag Token Bar are recorded here.
 
+## [1.2.2] - 2026-12-07
+
+### Foundry V14.371 review
+- Reviewed the official V14.371 release changes against the module's ChatMessage, client setting, tooltip, roll, and token APIs. No breaking conflicts found in source inspection.
+- Documented the V14.371 smoke-test plan and the distinction between source review and runtime verification.
+- Preserved `compatibility.verified = 14.370` until the updated Foundry build is tested in-game.
+- Added automated Node.js static regression tests for V14.371's new security constraints and the existing roll/tooltip integration.
+- Maintained the GitHub-only manifest/update workflow and version-specific installer ZIP.
+- No runtime JavaScript, template, or stylesheet changes.
+
 ## [1.2.1] - 2026-11-06
 
 ### Compatibility

@@ -48,6 +48,9 @@ jobs:
       - name: Check JavaScript syntax
         run: node --check scripts/main.js
 
+      - name: Check V14.371 API compatibility regression contracts
+        run: node --test tests/*.test.mjs
+
       - name: Build Foundry installer ZIP
         run: zip -r black-flag-token-bar.zip module.json scripts styles templates LICENSE README.md CHANGELOG.md
 

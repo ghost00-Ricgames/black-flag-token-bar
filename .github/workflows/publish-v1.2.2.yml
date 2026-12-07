@@ -1,0 +1,81 @@
+name: Publish Black Flag Token Bar v1.2.2
+
+on:
+  push:
+    branches: [release/publish-v1.2.2]
+    paths: [.github/workflows/publish-v1.2.2.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out verified main commit
+        uses: actions/checkout@v4
+        with:
+          ref: f514cddd50daf1f760955c85bafc04acf391fc29
+          persist-credentials: false
+      - name: Verify intended release and source
+        env:
+          MAIN_SHA: f514cddd50daf1f760955c85bafc04acf391fc29
+        run: |
+          test "$(git rev-parse HEAD)" = "$MAIN_SHA"
+          test "$(git hash-object scripts/main.js)" = "cc2a742d1e1a2c099d01bfe3c755cd2ab49e0a20"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          m = json.loads(Path('module.json').read_text(encoding='utf-8'))
+          assert m['id'] == 'black-flag-token-bar'
+          assert m['version'] == '1.2.2'
+          assert m['compatibility'] == {'minimum': '14', 'verified': '14.370', 'maximum': '14'}
+          assert m['download'] == 'https://github.com/ghost00-Ricgames/black-flag-token-bar/releases/download/v1.2.2/black-flag-token-bar.zip'
+          assert m['manifest'] == 'https://github.com/ghost00-Ricgames/black-flag-token-bar/releases/latest/download/module.json'
+          PY
+          node --check scripts/main.js
+          node --test tests/*.test.mjs
+      - name: Package and inspect Foundry installation ZIP
+        run: |
+          zip -r black-flag-token-bar.zip module.json scripts styles templates LICENSE README.md CHANGELOG.md
+          unzip -t black-flag-token-bar.zip
+          unzip -p black-flag-token-bar.zip module.json | python3 -m json.tool > /dev/null
+      - name: Create GitHub-only stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.2.2 >/dev/null 2>&1; then
+            echo 'v1.2.2 already exists; refusing to overwrite it.' >&2
+            exit 1
+          fi
+          cat > release-notes.md <<'NOTES'
+          ## Black Flag Token Bar v1.2.2
+
+          **Foundry V14.371 source/API compatibility review**
+
+          ### Compatibility
+          - Reviewed Foundry V14.371 breaking changes concerning duplicate document IDs, Setting documents, and player-authored script Macros. No conflicting Token Bar usage identified.
+          - Checked condition tooltip markup against the 14.371 tooltip escaping fix.
+          - Confirmed Black Flag Roleplaying 3.0.079 exposes the used actor roll and status APIs.
+          - Added five automated static regression checks for V14.371-related APIs, roll requests, and tooltips.
+          - Updated documentation and release manifest version.
+
+          **Runtime verification status:** The module was previously smoke-tested on Foundry 14.370. V14.371 has been reviewed in source but is **not yet runtime-tested**; accordingly, `compatibility.verified` stays at `14.370`. No runtime JavaScript, template, or stylesheet changes were made.
+
+          ### Install or update
+          Foundry Setup → Add-on Modules → Install Module → Manifest URL:
+
+          `https://github.com/ghost00-Ricgames/black-flag-token-bar/releases/latest/download/module.json`
+
+          GitHub Releases only. Both `module.json` and `black-flag-token-bar.zip` are attached.
+
+          ### Open issue
+          The passive-perception enhancement request (#2) remains open and is not included in this compatibility update.
+          NOTES
+          gh release create v1.2.2 module.json black-flag-token-bar.zip \
+            --target f514cddd50daf1f760955c85bafc04acf391fc29 \
+            --title 'Black Flag Token Bar v1.2.2 — Foundry V14.371 Compatibility Review' \
+            --notes-file release-notes.md \
+            --latest
+          gh release view v1.2.2 --json tagName,name,url,assets
